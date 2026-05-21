@@ -393,6 +393,7 @@ class SecretServer:
         base_url,
         authorizer: Authorizer,
         api_path_uri=API_PATH_URI,
+        platform_url=None,
     ):
         """
         :param base_url: The base URL e.g. ``http://localhost/SecretServer``
@@ -403,7 +404,10 @@ class SecretServer:
         :type api_path_uri: str
         """
         self.base_url = base_url.rstrip("/")
-        self.platform_url = self.base_url
+        if platform_url:
+            self.platform_url = platform_url
+        else:
+            self.platform_url = self.base_url
         self.authorizer = authorizer
         self._api_path_uri = api_path_uri
 
@@ -789,6 +793,7 @@ class SecretServerCloud(SecretServer):
 
     DEFAULT_TLD = "com"
     URL_TEMPLATE = "https://{}.secretservercloud.{}"
+    PLATFORM_URL_TEMPLATE = "https://{}.delinea.app"
 
     def __init__(self, tenant=None, authorizer=None, tld=DEFAULT_TLD, base_url=None):
         if authorizer is None or not isinstance(authorizer, Authorizer):
@@ -797,8 +802,10 @@ class SecretServerCloud(SecretServer):
             )
         if tenant:
             url = self.URL_TEMPLATE.format(tenant, tld)
+            platform_url = self.PLATFORM_URL_TEMPLATE.format(tenant)
         elif base_url:
             url = base_url.rstrip("/")
+            platform_url = base_url.rstrip("/")
         else:
             raise ValueError("Must provide either tenant or base_url")
-        super().__init__(url, authorizer)
+        super().__init__(url, authorizer, platform_url=platform_url)
